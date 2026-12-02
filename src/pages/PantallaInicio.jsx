@@ -127,7 +127,7 @@ export default function PantallaInicio() {
             <span className="scenario-card__body">
               <span className="scenario-card__title">Caso con licencia vencida y fraude</span>
               <span className="scenario-card__desc">
-                Licencia vencida y factura anterior al siniestro. LISA rechaza los documentos y solicita su reaporte.
+                Licencia vencida y factura anterior al siniestro. Va directo a la revisión de documentos y reglas: LISA rechaza y solicita el reaporte.
               </span>
             </span>
             <Icon nombre="arrowRight" size={20} className="scenario-card__arrow" />

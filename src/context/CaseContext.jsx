@@ -72,8 +72,9 @@ export function CaseProvider({ children }) {
           ...prev,
           escenario,
           referencia: generarReferencia(),
-          pantalla: 'datos',
-          formulario: FORMULARIO_PRELLENADO,
+          // El caso de rechazo salta directo a la revisión de documentos y reglas (con abogado, para mostrar el carnet).
+          pantalla: escenario === 'rechazo' ? 'analisis' : 'datos',
+          formulario: { ...FORMULARIO_PRELLENADO, conAbogado: escenario === 'rechazo' },
           documentosSubidos: {},
           facturaPendiente: false,
           facturaValidada: false,
