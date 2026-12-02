@@ -4,7 +4,6 @@ import Boton from '../components/ui/Boton.jsx';
 import Modal from '../components/ui/Modal.jsx';
 import LisaConsoleShell from '../components/layout/LisaConsoleShell.jsx';
 import DocumentAnalysisRow from '../components/documents/DocumentAnalysisRow.jsx';
-import BusinessRuleCard from '../components/documents/BusinessRuleCard.jsx';
 import { useAnalysisSequence } from '../hooks/useAnalysisSequence.js';
 import { useCase } from '../context/CaseContext.jsx';
 import {
@@ -16,6 +15,11 @@ import {
 } from '../data/mockCase.js';
 import './PantallaAnalisisLisa.css';
 
+const PASOS_MOTOR = [
+  { titulo: 'LISA lee', texto: 'Extrae los campos de cada documento' },
+  { titulo: 'Cruza con el API', texto: 'Aplica las reglas de negocio por documento' },
+  { titulo: 'Veredicto', texto: 'Aprobado, con alerta o rechazado' },
+];
 
 export default function PantallaAnalisisLisa() {
   const { formulario, escenario, referencia, facturaPendiente, facturaValidada, marcarFacturaPendiente, irA } =
@@ -96,6 +100,33 @@ export default function PantallaAnalisisLisa() {
 
   const veredictoListo = documentosListos && reglasTerminadas;
 
+  // Veredicto por documento: se conoce cuando terminaron todas sus reglas.
+  const veredictos = useMemo(() => {
+    const resultado = {};
+    ORDEN_DOCUMENTOS.forEach((id) => {
+      const reglasDelDocumento = reglas.filter((regla) => regla.documento === id);
+      const terminadas =
+        reglasDelDocumento.length > 0 &&
+        reglasDelDocumento.every((regla) => fasesReglas[regla.id] === regla.estado);
+      if (!terminadas) return;
+      if (reglasDelDocumento.some((regla) => regla.estado === 'error')) resultado[id] = 'error';
+      else if (reglasDelDocumento.some((regla) => regla.estado === 'alerta')) resultado[id] = 'alerta';
+      else resultado[id] = 'ok';
+    });
+    return resultado;
+  }, [ORDEN_DOCUMENTOS, reglas, fasesReglas]);
+
+  // Fase visible de cada documento: mientras LISA solo lo leyó figura como "leído"; el veredicto
+  // aparece recién cuando se cruzaron todas sus reglas.
+  const faseVisual = (id) => {
+    const fase = fases[id];
+    if (!['ok', 'alerta', 'error'].includes(fase)) return fase;
+    if (id === 'factura' && esExito && !facturaCorregida) return fase;
+    return veredictos[id] ?? 'leido';
+  };
+
+  const pasoActual = veredictoListo ? 3 : documentosListos ? 2 : 1;
+
   useEffect(() => {
     if (!esExito && veredictoListo) {
       const timer = setTimeout(() => setMostrarModalFraude(true), 500);
@@ -152,6 +183,23 @@ export default function PantallaAnalisisLisa() {
           </div>
         </div>
 
+        <ol className="analisis-lisa__pasos" aria-label="Pasos del motor de decisión">
+          {PASOS_MOTOR.map((paso, indice) => (
+            <li
+              key={paso.titulo}
+              className={`analisis-lisa__paso ${pasoActual === indice + 1 ? 'analisis-lisa__paso--activo' : ''} ${
+                pasoActual > indice + 1 ? 'analisis-lisa__paso--hecho' : ''
+              }`}
+            >
+              <span className="analisis-lisa__paso-num">{indice + 1}</span>
+              <span>
+                <strong>{paso.titulo}</strong>
+                <span>{paso.texto}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+
         <section className="analisis-lisa__section">
           <div className="analisis-lisa__rows">
             {documentosBase.map((documento) => (
@@ -159,17 +207,12 @@ export default function PantallaAnalisisLisa() {
                 key={documento.id}
                 documento={documento}
                 archivoMostrado={archivoParaFila(documento.id)}
-                fase={fases[documento.id]}
+                fase={faseVisual(documento.id)}
                 lectura={['ok', 'alerta', 'error'].includes(fases[documento.id]) ? lecturas[documento.id] : null}
+                reglas={documentosListos ? reglas.filter((regla) => regla.documento === documento.id) : []}
+                fasesReglas={fasesReglas}
+                veredicto={veredictos[documento.id] ?? null}
               />
-            ))}
-          </div>
-        </section>
-
-        <section className="analisis-lisa__section analisis-lisa__section--rules">
-          <div className="analisis-lisa__rules-grid">
-            {reglas.map((regla) => (
-              <BusinessRuleCard key={regla.id} regla={regla} fase={fasesReglas[regla.id]} />
             ))}
           </div>
         </section>

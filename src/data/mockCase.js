@@ -182,7 +182,6 @@ export const lecturaRechazo = {
     campos: [
       { etiqueta: 'Dominio', valor: 'ABC-123' },
       { etiqueta: 'Marca', valor: 'Chevrolet' },
-      { etiqueta: 'Alerta', valor: 'La marca difiere de la informada en el API' },
     ],
   },
   licencia: {
@@ -191,7 +190,6 @@ export const lecturaRechazo = {
     campos: [
       { etiqueta: 'Apellido y nombre', valor: 'Pérez, Juan' },
       { etiqueta: 'Vencimiento', valor: '12/05/2026 (177 días antes del siniestro)' },
-      { etiqueta: 'Acción', valor: 'Marcada como "No Aportado"' },
     ],
   },
   factura: {
@@ -200,7 +198,6 @@ export const lecturaRechazo = {
     campos: [
       { etiqueta: 'Fecha de emisión', valor: '28/10/2026' },
       { etiqueta: 'Total', valor: '$150.000' },
-      { etiqueta: 'Acción', valor: 'Marcada como "No Aportado"' },
     ],
   },
   carnet: {
@@ -209,7 +206,6 @@ export const lecturaRechazo = {
     campos: [
       { etiqueta: 'Emisor', valor: 'Colegio Público de Abogados de la Capital Federal' },
       { etiqueta: 'Vencimiento', valor: '15/08/2026' },
-      { etiqueta: 'Alerta', valor: 'Vencido a la fecha del siniestro' },
     ],
   },
 };
