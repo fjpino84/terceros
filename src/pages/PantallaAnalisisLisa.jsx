@@ -75,9 +75,6 @@ export default function PantallaAnalisisLisa() {
     if (id === 'factura' && esExito && !facturaCorregida) {
       return 'licencia.png';
     }
-    if (id === 'factura') {
-      return 'presupuesto.png';
-    }
     return documentosBase.find((doc) => doc.id === id)?.archivo;
   };
 
