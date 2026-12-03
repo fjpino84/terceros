@@ -89,7 +89,7 @@ const DOCUMENTOS = [
     etiqueta: 'Carnet de abogado',
     descripcion: 'Credencial del abogado que representa al reclamante',
     icono: 'id',
-    archivo: null,
+    archivo: 'carnet.png',
     soloConAbogado: true,
   },
 ];
